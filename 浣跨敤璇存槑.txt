@@ -1,0 +1,11 @@
+Tea Time Chinese 茶歇中文 —— 怎么放到网上
+
+这个文件夹里的所有文件要放在一起，放到一个网站上（比如免费的 GitHub Pages）。
+打开网址后，在 iPad / iPhone 的 Safari 里点“分享 → 添加到主屏幕”。
+
+第一次联网打开后，App 会把自己存到设备上：以后没网也能用（只有“💬 Talk”AI 对话需要联网）。
+有更新时，联网打开一次就会自动更新。
+
+如果只在电脑上用，也可以直接双击 index.html（这时没有离线缓存，笔顺动画需要联网）。
+
+笔顺数据来自 Hanzi Writer / Make Me a Hanzi（Arphic 公共许可，见 LICENSE-ARPHIC.txt）。

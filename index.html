@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tea Time Chinese">
+<title>Tea Time Chinese</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  /* VOICE: calm, patient, large and clear, for an 80-year-old beginner.
+     IDEA: a teacup and a red name seal; each phrase is a flash card on a tea table.
+     PICTURE: the big character on every card; tone pitch graphs.
+     COLOUR and TYPE: white paper, deep jade, a vermilion seal; Kaiti for characters.
+     LAYOUT: one calm column, big buttons, nothing small. */
+  :root{--bg:#f7f5f0;--card:#fff;--ink:#1d1a17;--muted:#5d5a55;--line:#ddd7cc;--jade:#1f5f5b;--jade-soft:#e2efec;--red:#b8322a;--red-soft:#f8e6e3;--r:16px;
+    --t1:#c8302a;--t2:#d27c00;--t3:#2c8a3c;--t4:#2a5cb3;--t5:#8a8a8a}
+  html{font-size:20px} html.xl{font-size:23px}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;overflow-x:clip}
+  .zhf{font-family:"Kaiti SC","STKaiti","KaiTi","BiauKai","PingFang SC","Noto Sans SC","Microsoft YaHei",serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+  .wrap{max-width:780px;margin:0 auto;padding:0 16px}
+  .top{display:flex;align-items:center;gap:12px;padding:10px 0 6px}
+  .seal{width:44px;height:44px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:26px;flex:none}
+  h1{font-size:1.1rem;margin:0}
+  .sub{color:var(--muted);font-size:.75rem}
+  nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+  nav button{flex:none;border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:999px;font:inherit;font-size:.85rem;color:var(--ink);cursor:pointer;white-space:nowrap;min-height:44px}
+  nav button.active{background:var(--jade);border-color:var(--jade);color:#fff;font-weight:700}
+  main{padding:16px 0 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+  h2{font-size:1.15rem;margin:0 0 8px}
+  h3{font-size:.95rem;margin:16px 0 6px;color:var(--jade)}
+  p{margin:6px 0}
+  .muted{color:var(--muted);font-size:.85rem}
+  label{display:block;font-size:.85rem;font-weight:700;margin:14px 0 4px}
+  input[type=text],input[type=password],input[type=tel],select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:1rem;background:#fff;color:var(--ink)}
+  textarea{min-height:70px;resize:vertical}
+  .btn{border:0;background:var(--jade);color:#fff;padding:12px 18px;border-radius:12px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;min-height:48px}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:#fff;color:var(--jade);border:2px solid var(--jade)}
+  .btn.red{background:var(--red)}
+  .btn.big{font-size:1.1rem;padding:16px 24px;min-height:60px}
+  .btn.on{background:var(--red);color:#fff;border-color:var(--red)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+  .hidden{display:none!important}
+  /* phrase card */
+  .pcard{text-align:center}
+  .zhbig{font-size:3.1rem;line-height:1.25;margin:8px 0 4px;word-break:keep-all}
+  .zhbig .ch{font:inherit;font-family:inherit;background:none;border:0;padding:0 1px;color:var(--ink);cursor:pointer;border-bottom:2px dotted transparent}
+  .zhbig .ch:hover{border-bottom-color:var(--line)}
+  .py{font-size:1.45rem;font-weight:600;letter-spacing:.02em}
+  .en{font-size:1.15rem;margin-top:4px}
+  .note{background:var(--jade-soft);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:.85rem;text-align:left}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .recres{margin-top:10px;font-size:.95rem}
+  .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+  .hit{color:var(--jade)} .miss{color:var(--red);text-decoration:underline}
+  .label{display:inline-block;font-size:.75rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--red-soft);color:var(--red)}
+  .label.rev{background:var(--jade-soft);color:var(--jade)}
+  .ask{font-size:1.5rem;font-weight:700;margin:14px 0}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stat{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.5rem}
+  .stat span{font-size:.75rem;color:var(--muted)}
+  .prog{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin:10px 0}
+  .prog i{display:block;height:100%;background:var(--jade)}
+  /* phrase list */
+  details.lesson{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
+  details.lesson summary{padding:16px 18px;cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  details.lesson summary::after{content:"＋";color:var(--jade)}
+  details.lesson[open] summary::after{content:"－"}
+  .prow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:12px 18px;cursor:pointer}
+  .prow .txt{flex:1}
+  .prow .z{font-size:1.5rem}
+  .prow .p{font-size:1rem;font-weight:600}
+  .prow .e{font-size:.85rem;color:var(--muted)}
+  .round{width:52px;height:52px;border-radius:50%;border:2px solid var(--jade);background:#fff;color:var(--jade);font-size:1.3rem;cursor:pointer;flex:none}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+  .dot.l{background:var(--t2)} .dot.m{background:var(--jade)}
+  /* tones */
+  .tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .tone{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#fff;font:inherit;color:inherit}
+  .tone svg{width:100%;height:auto;display:block}
+  .tone b{display:block;font-size:1.3rem}
+  .tone small{display:block;font-size:.72rem;color:var(--muted)}
+  .qbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .sound{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+  .sound .k{font-size:1.3rem;font-weight:800;width:64px;flex:none}
+  .sound .d{flex:1;font-size:.9rem}
+  /* writing */
+  .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .cbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit;color:inherit}
+  .cbtn .c{font-size:2.2rem;display:block;line-height:1.2}
+  .cbtn small{font-size:.72rem;color:var(--muted)}
+  #writer{width:280px;height:280px;margin:10px auto;background:
+    linear-gradient(#e8c9c5,#e8c9c5) center/100% 1px no-repeat,linear-gradient(#e8c9c5,#e8c9c5) center/1px 100% no-repeat,#fffdf9;border:2px solid var(--red);border-radius:8px}
+  /* tutor */
+  .chat{display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:92%;padding:12px 14px;border-radius:14px}
+  .msg.ai{background:#fff;border:1px solid var(--line);align-self:flex-start}
+  .msg.me{background:var(--jade);color:#fff;align-self:flex-end}
+  .msg .z{font-size:1.6rem}
+  .msg .p{font-size:1.05rem;font-weight:600}
+  .fb{background:var(--red-soft);border-radius:12px;padding:10px 14px;font-size:.9rem;align-self:flex-end;max-width:92%}
+  .try{background:var(--jade-soft);border-radius:12px;padding:10px 14px;font-size:.9rem;align-self:flex-start;max-width:92%;cursor:pointer}
+  .scen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .scen button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;cursor:pointer;color:inherit;min-height:60px}
+  .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:12px}
+  /* help card */
+  .helpview{background:#fff;border:4px solid var(--red);border-radius:18px;padding:20px}
+  .helpview .hz{font-size:1.9rem;line-height:1.45;margin:10px 0 0}
+  .helpview .he{font-size:.8rem;color:var(--muted)}
+  .helpview .num{font-size:2.2rem;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+  /* modal */
+  #modal{position:fixed;inset:0;background:rgba(20,20,20,.55);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 12px 30px}
+  #modal .box{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:640px;position:relative}
+  #modal .x{position:absolute;right:10px;top:10px;width:48px;height:48px;border-radius:50%;border:0;background:#eee;font-size:1.3rem;cursor:pointer}
+  .err{background:#fdecea;color:#8a1f11;border-radius:12px;padding:12px;margin:10px 0;font-size:.9rem}
+  .ok{color:var(--jade);font-weight:700}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-size:.9rem;max-width:90%}
+  .zhnote{background:#fff8e6;border:1px solid #efd9a6;border-radius:12px;padding:12px 14px;font-size:.9rem}
+  @media(max-width:560px){.zhbig{font-size:2.6rem}.tones,.qbtns{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="seal zhf">茶</div>
+      <div style="flex:1"><h1>Tea Time Chinese</h1><div class="sub">A few phrases a day, at your own pace</div></div>
+      <button class="btn red" id="helpBtn" style="min-height:44px;padding:8px 14px">🆘 Help card</button>
+    </div>
+    <nav id="nav">
+      <button data-tab="today" class="active">☀️ Today</button>
+      <button data-tab="phrases">📖 Phrases</button>
+      <button data-tab="sounds">🎵 Tones</button>
+      <button data-tab="write">✍️ Characters</button>
+      <button data-tab="tutor">💬 Talk</button>
+      <button data-tab="help">🆘 Help card</button>
+      <button data-tab="settings">⚙️ Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-today"></section>
+
+  <section id="tab-phrases" class="hidden">
+    <div class="card"><h2>📖 All phrases</h2><p class="muted">Tap a phrase to open it big, hear it and practise it. A green dot means you know it well, an orange dot means you are learning it.</p></div>
+    <div id="lessonList"></div>
+    <div class="card">
+      <h2>➕ Add our own phrase</h2>
+      <p class="muted">For your wife or family: add phrases he needs, such as names of relatives, your street, or a favourite dish.</p>
+      <p class="zhnote">给家人：在这里添加他需要的句子，比如亲戚的称呼、小区名字、常吃的菜。拼音请带声调，每个字之间空一格，例如 “nǐ hǎo”。如果设置了 AI，可以只填中文，点“AI 帮忙填”。</p>
+      <label for="ownZh">Chinese (中文)</label><input type="text" id="ownZh" placeholder="例如：这是我女儿">
+      <label for="ownPy">Pinyin (拼音)</label><input type="text" id="ownPy" placeholder="zhè shì wǒ nǚ ér">
+      <label for="ownEn">English</label><input type="text" id="ownEn" placeholder="This is my daughter">
+      <div class="row" style="margin-top:12px"><button class="btn" id="ownAdd">Add phrase</button><button class="btn ghost" id="ownAI">✨ AI 帮忙填 / Fill with AI</button></div>
+      <div id="ownMsg"></div>
+    </div>
+  </section>
+
+  <section id="tab-sounds" class="hidden">
+    <div class="card">
+      <h2>🎵 The four tones</h2>
+      <p>In Chinese, the <b>pitch</b> of a syllable changes its meaning. Think of it as a pitch-versus-time curve. Linguists rate pitch on a 1–5 scale (5 = highest of your normal voice). Tap each one to hear it.</p>
+      <div class="tones" id="toneCards"></div>
+      <p class="muted" style="margin-top:10px">Colours in this app: <b class="t1">tone 1</b>, <b class="t2">tone 2</b>, <b class="t3">tone 3</b>, <b class="t4">tone 4</b>, <b class="t5">light (no tone)</b>. Two 3rd tones in a row: the first one turns into a rising 2nd tone, so 你好 nǐ hǎo is said “ní hǎo”.</p>
+    </div>
+    <div class="card">
+      <h2>👂 Listening game: which tone?</h2>
+      <p class="muted">Listen, then pick the tone. Train your ear before your mouth.</p>
+      <div class="row"><button class="btn big" id="qPlay">🔊 Play a sound</button><span id="qScore" class="muted"></span></div>
+      <div class="qbtns" id="qBtns"></div>
+      <div id="qRes" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>🗣️ Sounds that differ from English</h2>
+      <p class="muted">Tap to hear an example.</p>
+      <div id="soundList"></div>
+    </div>
+    <div class="card">
+      <h2>🔧 How Chinese works (the engineer’s summary)</h2>
+      <ul id="howList"></ul>
+    </div>
+  </section>
+
+  <section id="tab-write" class="hidden">
+    <div class="card">
+      <h2>✍️ Characters</h2>
+      <p>Characters are built from parts, like assemblies from components: 好 “good” = 女 woman + 子 child. Tap a character to watch its strokes, then trace it with your finger or mouse.</p>
+      <p class="muted">No need to write well. Recognising characters (on signs, menus, lift buttons) is what helps most in daily life. Stroke animations download once while online; after that they work offline too.</p>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Starter characters</h3><div class="chars" id="charGrid"></div></div>
+    <div class="card"><h3 style="margin-top:0">Signs you will see in China</h3><div class="chars" id="signGrid"></div></div>
+  </section>
+
+  <section id="tab-tutor" class="hidden">
+    <div id="tutorPick">
+      <div class="card"><h2>💬 Talk with a patient teacher</h2><p>Choose a situation. The teacher speaks very simple Chinese with pinyin and English, and helps you answer. You can type in <b>English</b>, in pinyin, or speak.</p><div id="aiNeed"></div></div>
+      <div class="scen" id="scenList"></div>
+    </div>
+    <div id="tutorChat" class="hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b id="tutorTitle"></b><button class="btn ghost" id="tutorEnd">↩ Other topic</button></div>
+      <div class="chat" id="chat"></div>
+      <div class="bar">
+        <div class="row" style="flex-wrap:nowrap;align-items:flex-end">
+          <button class="round" id="tutorMic" title="Speak Chinese">🎤</button>
+          <textarea id="tutorIn" placeholder="Type English, pinyin or Chinese…" style="min-height:52px"></textarea>
+          <button class="btn" id="tutorSend">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-help" class="hidden">
+    <div id="helpShow"></div>
+    <div class="card">
+      <h2>Fill in the help card</h2>
+      <p class="muted">Show this screen to a shop assistant, driver, police officer or doctor when you need help. It is saved only on this device.</p>
+      <p class="zhnote">给家人：请用中文填写下面的内容（地址要写到楼号和门牌号）。卡片会用大字显示，也可以点“读出来”让对方听。</p>
+      <label for="hEn">His name (English)</label><input type="text" id="hEn">
+      <label for="hZh">His Chinese name (中文名字，可不填)</label><input type="text" id="hZh">
+      <label for="hAddr">Home address in Chinese (家庭住址)</label><textarea id="hAddr" placeholder="例如：上海市徐汇区××路××号×栋×室"></textarea>
+      <label for="hWife">Wife’s name (太太的名字)</label><input type="text" id="hWife">
+      <label for="hPhone">Wife’s phone (太太的电话)</label><input type="tel" id="hPhone">
+      <label for="hPhone2">Second contact, name and phone (第二联系人，可不填)</label><input type="text" id="hPhone2" placeholder="例如：女儿 138xxxxxxxx">
+      <label for="hMed">Health notes in Chinese (身体情况：病、药、过敏)</label><textarea id="hMed" placeholder="例如：高血压，每天吃降压药。对青霉素过敏。"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" id="hSave">Save card</button><span id="hMsg" class="ok"></span></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>👀 Reading and listening</h2>
+      <label class="row" style="font-weight:400;flex-wrap:nowrap"><input type="checkbox" id="sBig" style="width:24px;height:24px"> <span>Extra large text</span></label>
+      <label class="row" style="font-weight:400;flex-wrap:nowrap"><input type="checkbox" id="sPinyin" style="width:24px;height:24px" checked> <span>Show pinyin (the letters under the characters)</span></label>
+      <label class="row" style="font-weight:400;flex-wrap:nowrap"><input type="checkbox" id="sAuto" style="width:24px;height:24px" checked> <span>Play the sound automatically</span></label>
+      <label for="sRate">Speaking speed: <span id="sRateV"></span></label>
+      <input type="range" id="sRate" min="0.4" max="1.1" step="0.05" style="width:100%;height:36px">
+      <label for="sVoice">Chinese voice</label><select id="sVoice"></select>
+      <div id="voiceWarn"></div>
+      <label for="sNew">New phrases per day</label>
+      <select id="sNew"><option value="2">2 (gentle)</option><option value="3">3 (recommended)</option><option value="5">5</option><option value="8">8 (fast)</option></select>
+      <div class="row" style="margin-top:12px"><button class="btn" id="sTest">🔊 Test the voice</button></div>
+    </div>
+    <div class="card">
+      <h2>💬 AI teacher (optional)</h2>
+      <p class="muted">Everything except “💬 Talk” works without internet and without AI. For the talking teacher, add one key. Use <b>DeepSeek</b> in China (no VPN needed, very cheap, pay a few yuan). Use <b>Gemini</b> in the US (free). You can save both; the app tries the one you pick first, then the other.</p>
+      <div class="zhnote">给家人的设置说明：
+        <br>• 在中国：打开 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a>，用手机号注册，充值 10 元左右（够用很久），点“创建 API key”，复制粘贴到下面。
+        <br>• 在美国：打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用 Google 账号登录，点 Create API key（免费）。在中国大陆用 Gemini 需要 VPN。
+        <br>• 密钥只保存在这台设备的浏览器里。</div>
+      <label for="aiPref">Use first</label>
+      <select id="aiPref"><option value="deepseek">DeepSeek (works in China)</option><option value="gemini">Gemini (free, US)</option></select>
+      <label for="dsKey">DeepSeek API key</label><input type="password" id="dsKey" placeholder="sk-…">
+      <label for="gmKey">Gemini API key</label><input type="password" id="gmKey" placeholder="AIza…">
+      <label for="tName">Teacher’s name</label><input type="text" id="tName" placeholder="Lǎo Lǐ">
+      <div class="row" style="margin-top:12px"><button class="btn" id="aiSave">Save &amp; test</button></div>
+      <div id="aiMsg"></div>
+    </div>
+    <div class="card">
+      <h2>💾 Backup</h2>
+      <p class="muted">Everything is saved on this device only. Make a backup file now and then, or before changing phones. (API keys are not included.)</p>
+      <div class="row"><button class="btn" id="bkOut">Make a backup file</button><label class="btn ghost" style="margin:0;display:inline-flex;align-items:center">Restore<input type="file" id="bkIn" accept=".json" class="hidden"></label></div>
+      <h3>Tips</h3>
+      <p class="muted">• Opened from its web address, the app saves itself on the device after the first visit, so it also works with no internet (except 💬 Talk). 第一次联网打开后，没网也能用（AI 对话除外）。<br>• Works in Safari (iPhone/iPad), Chrome or Edge, in China and in the US.<br>• iPhone/iPad: tap Share → <b>Add to Home Screen</b> so it opens like an app.<br>• “✔ Check me” uses the phone’s speech recognition. It works best in Safari on iPhone/iPad. On a computer in China, use “🎙 Record myself” instead (works everywhere).</p>
+      <p class="muted" id="ver"></p>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="hidden"><div class="box"><button class="x" id="mClose" aria-label="Close">✕</button><div id="mBody"></div></div></div>
+
+<script>
+{
+/* ================= DATA ================= */
+// [Chinese, pinyin (one syllable per space, spoken tones for 一 and 不), English, note]
+const LESSONS = [
+ {id:'hi', t:'👋 Hello & the basics', items:[
+  ['你好','nǐ hǎo','Hello','Two 3rd tones in a row: say the first one rising, “ní hǎo”.'],
+  ['谢谢','xiè xie','Thank you','The second 谢 is light and short.'],
+  ['不客气','bú kè qi','You’re welcome',''],
+  ['对不起','duì bu qǐ','Sorry / Excuse me',''],
+  ['没关系','méi guān xi','It’s OK / Never mind','The usual answer to 对不起.'],
+  ['再见','zài jiàn','Goodbye',''],
+  ['好的','hǎo de','OK / All right','Very useful: agreeing to almost anything.'],
+  ['是 / 不是','shì / bú shì','Yes (it is) / No (it isn’t)','Chinese has no single word for “yes”. You repeat the verb: 是 = “is”.'],
+  ['我听不懂','wǒ tīng bu dǒng','I don’t understand (what I hear)',''],
+  ['请说慢一点','qǐng shuō màn yì diǎn','Please speak more slowly',''],
+  ['我是美国人','wǒ shì Měi guó rén','I am American','美国 = “beautiful country”, 人 = person.'],
+  ['我的中文不好','wǒ de Zhōng wén bù hǎo','My Chinese isn’t good','People will smile and slow down.'],
+  ['你会说英语吗？','nǐ huì shuō Yīng yǔ ma?','Do you speak English?','Any sentence + 吗 = a yes/no question.']
+ ]},
+ {id:'fam', t:'👨‍👩‍👧 Me & my family', items:[
+  ['很高兴认识你','hěn gāo xìng rèn shi nǐ','Nice to meet you',''],
+  ['这是我太太','zhè shì wǒ tài tai','This is my wife',''],
+  ['我太太是中国人','wǒ tài tai shì Zhōng guó rén','My wife is Chinese','中国 = “middle country”.'],
+  ['我退休了','wǒ tuì xiū le','I am retired','了 marks a change that has happened.'],
+  ['我以前是工程师','wǒ yǐ qián shì gōng chéng shī','I used to be an engineer','以前 = before. No past-tense verb needed; the time word does the job.'],
+  ['我八十岁了','wǒ bā shí suì le','I am eighty years old','Chinese people respect age; expect compliments!'],
+  ['我有两个孩子','wǒ yǒu liǎng ge hái zi','I have two children','Before a measure word, “two” is 两 liǎng, not 二 èr.'],
+  ['儿子 / 女儿','ér zi / nǚ ér','son / daughter',''],
+  ['孙子 / 孙女','sūn zi / sūn nǚ','grandson / granddaughter','These are your son’s children. A daughter’s children are 外孙 / 外孙女.'],
+  ['朋友','péng you','friend',''],
+  ['你身体好吗？','nǐ shēn tǐ hǎo ma?','How is your health?','A warm, polite question to older people.'],
+  ['吃饭了吗？','chī fàn le ma?','Have you eaten?','A greeting, like “How are you?”. Answer: 吃了 chī le (I have).']
+ ]},
+ {id:'num', t:'🔢 Numbers & money', items:[
+  ['一 二 三 四 五','yī èr sān sì wǔ','1 2 3 4 5','Also learn the hand signs: Chinese people often show numbers with one hand.'],
+  ['六 七 八 九 十','liù qī bā jiǔ shí','6 7 8 9 10',''],
+  ['十一，十二，二十','shí yī, shí èr, èr shí','11, 12, 20','Pure place value: 11 = “ten-one”, 20 = “two-ten”, 99 = “nine-ten-nine”.'],
+  ['九十九','jiǔ shí jiǔ','99',''],
+  ['一百 / 一千','yì bǎi / yì qiān','100 / 1,000',''],
+  ['一万','yí wàn','10,000','Chinese groups digits by four: 万 = 10⁴, 亿 = 10⁸. So 100,000 = 十万 “ten 10⁴”.'],
+  ['多少钱？','duō shao qián?','How much is it?',''],
+  ['二十块','èr shí kuài','20 yuan','块 is what people say for 元 yuán.'],
+  ['太贵了','tài guì le','Too expensive',''],
+  ['便宜一点吧','pián yi yì diǎn ba','A little cheaper?','At markets, bargaining is normal.'],
+  ['我用微信付','wǒ yòng Wēi xìn fù','I’ll pay with WeChat','支付宝 Zhī fù bǎo (Alipay) is the other common way.'],
+  ['我扫你','wǒ sǎo nǐ','I’ll scan your code',''],
+ ]},
+ {id:'food', t:'🍜 Food & drink', items:[
+  ['我要这个','wǒ yào zhè ge','I want this one','Point at the menu picture. Works everywhere.'],
+  ['这个是什么？','zhè ge shì shén me?','What is this?',''],
+  ['一杯茶','yì bēi chá','a cup of tea','杯 “cup” is a measure word: like giving a number its unit.'],
+  ['热水','rè shuǐ','hot water','Many Chinese prefer warm or hot water to cold.'],
+  ['不要辣','bú yào là','Not spicy, please',''],
+  ['少放盐','shǎo fàng yán','Less salt, please','少放油 shǎo fàng yóu = less oil.'],
+  ['好吃！','hǎo chī!','Delicious!','Your wife’s relatives will love hearing this.'],
+  ['我吃饱了','wǒ chī bǎo le','I’m full','Say it, or the host will keep filling your bowl!'],
+  ['买单','mǎi dān','The bill, please',''],
+  ['打包','dǎ bāo','Pack it to take away','']
+ ]},
+ {id:'go', t:'🚕 Getting around', items:[
+  ['厕所在哪儿？','cè suǒ zài nǎr?','Where is the toilet?',''],
+  ['我要去这儿','wǒ yào qù zhèr','I want to go here','Say it while showing the address on your Help card.'],
+  ['左边 / 右边','zuǒ bian / yòu bian','left / right',''],
+  ['一直走','yì zhí zǒu','Go straight',''],
+  ['在这儿停','zài zhèr tíng','Stop here',''],
+  ['慢一点','màn yì diǎn','Slower, please','Also useful with drivers.'],
+  ['远吗？','yuǎn ma?','Is it far?',''],
+  ['地铁站','dì tiě zhàn','subway station','In China, people over 60 or 70 often ride buses and the subway free or cheaper.'],
+  ['我迷路了','wǒ mí lù le','I’m lost','Then show your Help card.']
+ ]},
+ {id:'doc', t:'🏥 Health & emergencies', items:[
+  ['我不舒服','wǒ bù shū fu','I don’t feel well',''],
+  ['我这儿疼','wǒ zhèr téng','It hurts here','Point to the place.'],
+  ['医院在哪儿？','yī yuàn zài nǎr?','Where is the hospital?',''],
+  ['药店','yào diàn','pharmacy',''],
+  ['我有高血压','wǒ yǒu gāo xuè yā','I have high blood pressure','Literally “high blood pressure”: the parts add up.'],
+  ['我有糖尿病','wǒ yǒu táng niào bìng','I have diabetes','Literally “sugar-urine-illness”.'],
+  ['我对青霉素过敏','wǒ duì qīng méi sù guò mǐn','I’m allergic to penicillin','Your wife can put your real allergies on the Help card.'],
+  ['请给我太太打电话','qǐng gěi wǒ tài tai dǎ diàn huà','Please call my wife',''],
+  ['救命！','jiù mìng!','Help!','For real emergencies.'],
+  ['请叫救护车','qǐng jiào jiù hù chē','Please call an ambulance','China: ambulance 120, police 110, fire 119.']
+ ]},
+ {id:'home', t:'🏡 Home & neighbours', items:[
+  ['早上好','zǎo shang hǎo','Good morning',''],
+  ['你去哪儿？','nǐ qù nǎr?','Where are you going?','Neighbours say this as “hello”. A vague answer is fine.'],
+  ['我去散步','wǒ qù sàn bù','I’m going for a walk',''],
+  ['今天很热 / 今天很冷','jīn tiān hěn rè / jīn tiān hěn lěng','It’s hot today / It’s cold today',''],
+  ['请进','qǐng jìn','Please come in',''],
+  ['请坐','qǐng zuò','Please sit down',''],
+  ['喝茶吗？','hē chá ma?','Would you like some tea?',''],
+  ['等一下','děng yí xià','Wait a moment',''],
+  ['我的快递','wǒ de kuài dì','My package (delivery)',''],
+  ['没问题','méi wèn tí','No problem','']
+ ]},
+ {id:'time', t:'🕒 Time & days', items:[
+  ['现在几点？','xiàn zài jǐ diǎn?','What time is it?',''],
+  ['三点 / 两点半','sān diǎn / liǎng diǎn bàn','3 o’clock / half past two',''],
+  ['今天 / 明天 / 昨天','jīn tiān / míng tiān / zuó tiān','today / tomorrow / yesterday',''],
+  ['上午 / 下午','shàng wǔ / xià wǔ','morning / afternoon','上 = up / before, 下 = down / after.'],
+  ['星期一','xīng qī yī','Monday','Weekdays are numbered: 星期二 = Tuesday … 星期六 = Saturday. Sunday is 星期天.'],
+  ['几号？','jǐ hào?','What’s the date?',''],
+  ['我明天去','wǒ míng tiān qù','I’ll go tomorrow','Time words come before the verb.']
+ ]}
+];
+const TONE_SETS = [
+ [['妈','mā'],['麻','má'],['马','mǎ'],['骂','mà']],
+ [['八','bā'],['拔','bá'],['把','bǎ'],['爸','bà']],
+ [['汤','tāng'],['糖','táng'],['躺','tǎng'],['烫','tàng']],
+ [['诗','shī'],['十','shí'],['使','shǐ'],['是','shì']],
+ [['衣','yī'],['姨','yí'],['椅','yǐ'],['亿','yì']],
+ [['温','wēn'],['文','wén'],['稳','wěn'],['问','wèn']],
+ [['夫','fū'],['福','fú'],['府','fǔ'],['父','fù']]
+];
+const TONES = [
+ {n:1, name:'High & level', c:'55', d:'M15,22 L85,22', ex:'妈 mā mother'},
+ {n:2, name:'Rising, like “What?”', c:'35', d:'M15,102 L85,22', ex:'麻 má hemp'},
+ {n:3, name:'Low, dips down', c:'214', d:'M15,142 Q45,200 85,62', ex:'马 mǎ horse'},
+ {n:4, name:'Falling sharply, like “No!”', c:'51', d:'M15,22 L85,182', ex:'骂 mà to scold'}
+];
+const SOUNDS = [
+ ['x','like “sh”, with a big smile','谢谢','xiè'],['q','like “ch” in “cheese”, smiling','七','qī'],['j','like “j” in “jeep”','九','jiǔ'],
+ ['zh','like “j” in “judge”, tongue curled back','中','zhōng'],['ch','like “ch” in “church”, tongue back','茶','chá'],['sh','like “sh” in “shirt”, tongue back','是','shì'],
+ ['r','between “r” and the “s” in “measure”','热','rè'],['c','like “ts” in “cats”','菜','cài'],['z','like “ds” in “reads”','再','zài'],
+ ['ü','say “ee” while rounding your lips','女','nǚ'],['e','like “uh”','喝','hē'],['-ian','sounds like “yen”','点','diǎn'],
+ ['-ui','sounds like “way”','对','duì'],['-iu','sounds like “yo”','九','jiǔ'],['-ong','like “oong”','中','zhōng']
+];
+const HOW = [
+ 'A syllable = start sound + end sound + tone. There are only about 400 syllables; tones multiply them.',
+ 'Verbs never change: 我去, 你去, 他去 (I go, you go, he goes). No plurals, no genders.',
+ 'Time is shown with time words (今天, 明天, 以前) and a few markers like 了 for “done / changed”.',
+ 'Word order is like English: Subject + Verb + Object. 我 喝 茶 = I drink tea.',
+ 'Yes/no question: add 吗 ma at the end. 你好吗？ = You good? = How are you?',
+ 'Measure words are like units: 一个人 (one [unit] person), 一杯茶 (one cup tea). When unsure, 个 ge works most of the time.',
+ 'Words are built logically: 电 (electric) + 话 (speech) = telephone; 电脑 (electric brain) = computer.',
+ 'About 1,000 characters cover roughly 90% of everyday text, but you can live well speaking with zero characters.'
+];
+const CHARS = [
+ ['一','yī','one'],['二','èr','two'],['三','sān','three'],['十','shí','ten'],['人','rén','person'],['口','kǒu','mouth'],
+ ['大','dà','big (a person with arms out)'],['小','xiǎo','small'],['中','zhōng','middle'],['日','rì','sun, day'],['月','yuè','moon, month'],
+ ['山','shān','mountain'],['水','shuǐ','water'],['木','mù','tree, wood'],['火','huǒ','fire'],['女','nǚ','woman'],['子','zǐ','child'],
+ ['好','hǎo','good (woman + child)'],['我','wǒ','I, me'],['你','nǐ','you'],['他','tā','he'],['家','jiā','home, family'],['茶','chá','tea'],['爱','ài','love']
+];
+const SIGNS = [
+ ['男','nán','men (toilet)'],['女','nǚ','women (toilet)'],['入口','rù kǒu','entrance'],['出口','chū kǒu','exit'],['推','tuī','push'],['拉','lā','pull'],
+ ['上','shàng','up'],['下','xià','down'],['开','kāi','open'],['关','guān','close'],['医院','yī yuàn','hospital'],['药','yào','medicine'],
+ ['地铁','dì tiě','subway'],['禁止','jìn zhǐ','forbidden'],['小心','xiǎo xīn','careful!']
+];
+const SCENES = [
+ ['🏡 Meeting the neighbours','A friendly retired neighbour chats with him in the courtyard of the apartment building: greetings, where he is from, the weather, walks, grandchildren.'],
+ ['👨‍👩‍👧 Meeting your wife’s family','A warm relative of his wife meets him at a family dinner: greetings, his age, family, praising the food, toasts.'],
+ ['🛒 At the market','A vegetable and fruit seller at a local market: asking prices, numbers, how many, paying by WeChat, bargaining a little.'],
+ ['🍜 Ordering food','A server at a small restaurant: ordering, not spicy, less salt, tea, the bill, takeaway.'],
+ ['🚕 Taking a taxi','A taxi or DiDi driver: where to go, left/right/straight, stop here, paying.'],
+ ['🏥 At the doctor','A kind doctor at a clinic: how he feels, where it hurts, his illnesses and medicines, simple instructions.'],
+ ['💬 Free chat','A relaxed chat about anything he likes, for example his engineering career, America, hobbies, or life in China.']
+];
+
+/* ================= STORAGE ================= */
+const K = 'ttc_';
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(K + k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(K + k, JSON.stringify(v)); }catch(e){} }
+};
+const S = Object.assign({rate:0.7, voice:'auto', pinyin:true, auto:true, big:false, perDay:3, pref:'deepseek', dsKey:'', gmKey:'', gmModel:'', tname:''}, store.get('settings', {}));
+const saveS = () => store.set('settings', S);
+let cards = store.get('cards', {});      // id -> {b: box, d: due day}
+let own = store.get('own', []);          // [{id, zh, py, en}]
+let help = store.get('help', {});
+let meta = Object.assign({days:[], newDay:0, newN:0}, store.get('meta', {}));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); };
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+
+let ALL = {}, ORDER = [];
+function buildIndex(){
+  ALL = {}; ORDER = [];
+  LESSONS.forEach(L => L.items.forEach((it, i) => { const p = {id: L.id + i, zh: it[0], py: it[1], en: it[2], note: it[3] || '', lesson: L.t}; ALL[p.id] = p; ORDER.push(p.id); }));
+  own.forEach(o => { ALL[o.id] = Object.assign({note:'', lesson:'⭐ Our own phrases'}, o); ORDER.push(o.id); });
+}
+
+/* ================= PINYIN & CHARACTERS ================= */
+const TM = {1:'āēīōūǖĀĒĪŌŪǕ', 2:'áéíóúǘÁÉÍÓÚǗ', 3:'ǎěǐǒǔǚǍĚǏǑǓǙ', 4:'àèìòùǜÀÈÌÒÙǛ'};
+function toneOf(syl){ for(const n of [1,2,3,4]) if([...syl].some(c => TM[n].includes(c))) return n; return /[a-zü]/i.test(syl) ? 5 : 0; }
+function pyHtml(py){ return String(py || '').split(/(\s+)/).map(t => { if(/^\s+$/.test(t)) return ' '; const n = toneOf(t); return n ? `<span class="t${n}">${esc(t)}</span>` : esc(t); }).join(''); }
+const isHan = c => /[㐀-鿿]/.test(c);
+function charBtns(zh){ return [...String(zh)].map(c => isHan(c) ? `<button class="ch" data-char="${esc(c)}">${esc(c)}</button>` : esc(c)).join(''); }
+const sayText = zh => String(zh).replace(/\s*\/\s*/g, '，');
+
+/* ================= SPEECH ================= */
+let voices = [];
+function vScore(v){
+  let s = 0; const n = v.name;
+  if(/zh[-_]CN/i.test(v.lang)) s += 40; else if(/zh[-_](TW|HK)/i.test(v.lang)) s -= 10;
+  if(/natural|neural|online/i.test(n)) s += 100;
+  if(/premium/i.test(n)) s += 90; if(/enhanced/i.test(n)) s += 70;
+  if(/Tingting|Ting-Ting|Meijia|Lili|Xiaoxiao|Yunxi|Huihui|Yaoyao|普通话|Mandarin/i.test(n)) s += 20;
+  if(/HK|Cantonese|粤|Sinji/i.test(n + v.lang)) s -= 200;
+  return s;
+}
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  voices = speechSynthesis.getVoices().filter(v => /^zh|^cmn/i.test(v.lang)).sort((a, b) => vScore(b) - vScore(a));
+  $('#sVoice').innerHTML = `<option value="auto">Automatic (best one)${voices[0] ? ': ' + esc(voices[0].name) : ''}</option>` + voices.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  $('#sVoice').value = voices.some(v => v.name === S.voice) ? S.voice : 'auto';
+  const warn = !('speechSynthesis' in window) || (speechSynthesis.getVoices().length && !voices.length);
+  $('#voiceWarn').innerHTML = warn ? `<div class="err">This device has no Chinese voice yet, so you won’t hear the phrases.<br>• iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland) → download one (the “Enhanced” ones sound best).<br>• Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified).<br>• Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → Chinese.<br>Then close and reopen this page.</div>` : '';
+}
+function curVoice(){ return voices.find(v => v.name === S.voice) || voices[0] || null; }
+function speak(text, rate){
+  if(!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const go = useVoice => {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = useVoice ? curVoice() : null;
+    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'zh-CN';
+    u.rate = rate || S.rate;
+    return u;
+  };
+  let started = false;
+  const u = go(true); u.onstart = () => { started = true; };
+  setTimeout(() => { try{ speechSynthesis.resume(); }catch(e){} speechSynthesis.speak(u); }, 60);
+  setTimeout(() => { if(!started && !speechSynthesis.speaking){ try{ speechSynthesis.cancel(); }catch(e){} speechSynthesis.speak(go(false)); } }, 1700);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+/* record yourself (works offline, no recognition) */
+let rec = null;
+async function toggleRec(btn){
+  if(rec){ rec.stop(); return; }
+  const box = btn.closest('.pcard');
+  const res = box.querySelector('.recres');
+  if(!(navigator.mediaDevices && window.MediaRecorder)){ res.innerHTML = '<div class="err">Recording is not supported in this browser.</div>'; return; }
+  let stream;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ res.innerHTML = '<div class="err">The microphone is blocked. Allow the microphone for this page and try again.</div>'; return; }
+  speechSynthesis && speechSynthesis.cancel();
+  const chunks = []; const mr = new MediaRecorder(stream);
+  rec = mr; btn.classList.add('on'); btn.textContent = '■ Stop';
+  res.innerHTML = '<p class="muted">Recording… say it now, then tap ■ Stop.</p>';
+  mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+  const t = setTimeout(() => { if(mr.state !== 'inactive') mr.stop(); }, 10000);
+  mr.onstop = () => {
+    clearTimeout(t); stream.getTracks().forEach(x => x.stop()); rec = null;
+    btn.classList.remove('on'); btn.textContent = '🎙 Record myself';
+    const url = URL.createObjectURL(new Blob(chunks, {type: mr.mimeType || 'audio/webm'}));
+    res.innerHTML = `<div class="row" style="justify-content:center"><button class="btn ghost" data-play="${url}">▶ Hear myself</button><button class="btn ghost" data-sayid="${box.dataset.id}">🔊 Hear the teacher</button></div><p class="muted">Compare the ups and downs of the pitch.</p>`;
+    new Audio(url).play().catch(() => {});
+  };
+  mr.start();
+}
+/* check pronunciation with speech recognition */
+function lcsMarks(target, said){
+  const t = [...target].filter(isHan), s = [...said].filter(isHan), n = t.length, m = s.length;
+  const dp = Array.from({length:n + 1}, () => new Array(m + 1).fill(0));
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--) dp[i][j] = t[i] === s[j] ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const hit = new Array(n).fill(false); let i = 0, j = 0;
+  while(i < n && j < m){ if(t[i] === s[j]){ hit[i] = true; i++; j++; } else if(dp[i+1][j] >= dp[i][j+1]) i++; else j++; }
+  return {pct: n ? dp[0][0] / n : 0, html: t.map((c, k) => `<span class="${hit[k] ? 'hit' : 'miss'}">${esc(c)}</span>`).join('')};
+}
+let srOn = null;
+function checkMe(btn){
+  const box = btn.closest('.pcard'), p = ALL[box.dataset.id], res = box.querySelector('.recres');
+  if(!SR){ return; }
+  if(srOn){ try{ srOn.stop(); }catch(e){} return; }
+  speechSynthesis && speechSynthesis.cancel();
+  const r = new SR(); srOn = r; r.lang = 'zh-CN'; r.interimResults = false; r.continuous = false;
+  btn.classList.add('on'); btn.textContent = '■ Listening…';
+  let heard = '';
+  r.onresult = e => { heard = e.results[0][0].transcript; };
+  r.onerror = e => { res.innerHTML = `<div class="err">${e.error === 'not-allowed' ? 'The microphone is blocked. Allow it and try again.' : e.error === 'network' ? 'Speech checking needs a connection this browser can reach (on a computer in China it often can’t). Use 🎙 Record myself instead.' : 'I didn’t catch that. Try again, a little louder.'}</div>`; };
+  r.onend = () => {
+    srOn = null; btn.classList.remove('on'); btn.textContent = '✔ Check me';
+    if(!heard) return;
+    const sc = lcsMarks(p.zh, heard), pct = Math.round(sc.pct * 100);
+    res.innerHTML = `<p class="zhf" style="font-size:2rem;margin:4px 0">${sc.html}</p>` + (sc.pct >= 0.75
+      ? `<p class="ok">✓ ${pct}%. Very good! 很好！</p>`
+      : `<p class="muted">I heard: <span class="zhf">${esc(heard)}</span> (${pct}%). The red characters weren’t clear. Listen with 🐢 and try again. Good effort!</p>`);
+  };
+  try{ r.start(); }catch(e){ srOn = null; btn.classList.remove('on'); btn.textContent = '✔ Check me'; }
+}
+
+/* ================= CARDS ================= */
+function cardHtml(p, opts){
+  opts = opts || {};
+  return `<div class="pcard" data-id="${esc(p.id)}">
+    ${opts.label || ''}
+    <div class="zhbig zhf">${charBtns(p.zh)}</div>
+    ${S.pinyin ? `<div class="py">${pyHtml(p.py)}</div>` : ''}
+    <div class="en">${esc(p.en)}</div>
+    ${p.note ? `<div class="note">💡 ${esc(p.note)}</div>` : ''}
+    <div class="acts">
+      <button class="btn" data-sayid="${esc(p.id)}">🔊 Listen</button>
+      <button class="btn ghost" data-sayid="${esc(p.id)}" data-slow="1">🐢 Slower</button>
+      <button class="btn ghost" data-rec="1">🎙 Record myself</button>
+      ${SR ? '<button class="btn ghost" data-check="1">✔ Check me</button>' : ''}
+    </div>
+    <div class="recres"></div>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const s = t.closest('[data-sayid]'); if(s){ const p = ALL[s.dataset.sayid]; if(p) speak(sayText(p.zh), s.dataset.slow ? Math.max(0.35, S.rate * 0.7) : null); return; }
+  const s2 = t.closest('[data-say]'); if(s2){ speak(s2.dataset.say, s2.dataset.slow ? Math.max(0.35, S.rate * 0.7) : null); return; }
+  const pl = t.closest('[data-play]'); if(pl){ new Audio(pl.dataset.play).play().catch(() => {}); return; }
+  const r = t.closest('[data-rec]'); if(r){ toggleRec(r); return; }
+  const c = t.closest('[data-check]'); if(c){ checkMe(c); return; }
+  const ch = t.closest('[data-char]'); if(ch){ openChar(ch.dataset.char); return; }
+});
+
+/* ================= MODAL ================= */
+function openModal(html){ $('#mBody').innerHTML = html; $('#modal').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#mBody').innerHTML = ''; document.body.style.overflow = ''; if(rec) rec.stop(); }
+$('#mClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(); });
+function openPhrase(id){ const p = ALL[id]; if(!p) return; openModal(`<p class="muted" style="margin:0 50px 0 0">${esc(p.lesson)}</p>` + cardHtml(p)); if(S.auto) speak(sayText(p.zh)); }
+
+/* ================= TODAY (spaced review) ================= */
+const GAP = [1, 2, 4, 8, 16, 35, 70];
+let queue = [], cur = null, revealed = false, doneToday = 0;
+function markDay(){ const d = dayNo(); if(!meta.days.includes(d)){ meta.days.push(d); meta.days = meta.days.slice(-400); store.set('meta', meta); } }
+function streak(){ const set = new Set(meta.days); let d = dayNo(), n = 0; if(!set.has(d)) d--; while(set.has(d)){ n++; d--; } return n; }
+function buildQueue(extra){
+  const today = dayNo();
+  if(meta.newDay !== today){ meta.newDay = today; meta.newN = 0; store.set('meta', meta); }
+  const due = ORDER.filter(id => cards[id] && cards[id].d <= today).sort((a, b) => cards[a].d - cards[b].d).slice(0, 15).map(id => ({id, k:'rev'}));
+  const want = extra ? 3 : Math.max(0, S.perDay - meta.newN);
+  const fresh = ORDER.filter(id => !cards[id]).slice(0, want).map(id => ({id, k:'new'}));
+  // new ones first (fresh energy), then reviews
+  queue = fresh.concat(due);
+}
+function renderToday(){
+  const el = $('#tab-today');
+  const known = ORDER.filter(id => cards[id]).length, strong = ORDER.filter(id => cards[id] && cards[id].b >= 3).length;
+  const top = `<div class="card"><div class="stats">
+      <div class="stat"><b>${streak()}${streak() >= 3 ? ' 🔥' : ''}</b><span>days in a row</span></div>
+      <div class="stat"><b>${known}</b><span>phrases started</span></div>
+      <div class="stat"><b>${strong}</b><span>known well</span></div></div>
+      <div class="prog"><i style="width:${Math.round(100 * known / ORDER.length)}%"></i></div>
+      <p class="muted" style="margin:0">${known} of ${ORDER.length} phrases in the course</p></div>`;
+  if(!cur){
+    el.innerHTML = top + `<div class="card pcard"><div style="font-size:3rem">🍵</div><h2>All done for today. 今天完成了！</h2>
+      <p>${doneToday ? `You practised ${doneToday} phrase${doneToday > 1 ? 's' : ''}. ` : ''}A little every day works best. Come back tomorrow.</p>
+      <div class="acts"><button class="btn" id="moreBtn">Learn 3 more phrases</button><button class="btn ghost" data-goto="sounds">🎵 Practise tones</button></div></div>`;
+    $('#moreBtn').onclick = () => { buildQueue(true); next(); };
+    return;
+  }
+  const p = ALL[cur.id];
+  const left = queue.length + 1;
+  if(cur.k === 'new'){
+    el.innerHTML = top + `<div class="card">${cardHtml(p, {label:`<span class="label">New phrase · ${left} left today</span>`})}
+      <div class="acts" style="margin-top:18px"><button class="btn big" id="nextBtn">Next →</button></div></div>`;
+    $('#nextBtn').onclick = () => { cards[p.id] = {b:0, d:dayNo() + 1}; meta.newN++; store.set('meta', meta); store.set('cards', cards); markDay(); doneToday++; next(); };
+    if(S.auto) speak(sayText(p.zh));
+  }else if(!revealed){
+    el.innerHTML = top + `<div class="card pcard"><span class="label rev">Review · ${left} left today</span>
+      <p class="muted" style="margin-top:12px">How do you say this in Chinese? Try saying it out loud first.</p>
+      <div class="ask">“${esc(p.en)}”</div>
+      <div class="acts"><button class="btn big" id="showBtn">Show me</button></div></div>`;
+    $('#showBtn').onclick = () => { revealed = true; renderToday(); };
+  }else{
+    el.innerHTML = top + `<div class="card">${cardHtml(p, {label:`<span class="label rev">Review · ${left} left today</span>`})}
+      <div class="acts" style="margin-top:18px"><button class="btn big ghost" id="noBtn">Not yet</button><button class="btn big" id="yesBtn">I knew it ✓</button></div></div>`;
+    if(S.auto) speak(sayText(p.zh));
+    $('#yesBtn').onclick = () => { const c = cards[p.id]; c.b = Math.min(GAP.length - 1, c.b + 1); c.d = dayNo() + GAP[c.b]; store.set('cards', cards); markDay(); doneToday++; next(); };
+    $('#noBtn').onclick = () => { const c = cards[p.id]; c.b = 0; c.d = dayNo() + 1; store.set('cards', cards); markDay(); queue.push({id:p.id, k:'again'}); next(); };
+  }
+}
+function next(){
+  cur = queue.shift() || null; revealed = false;
+  if(cur && cur.k === 'again') cur.k = 'rev';
+  renderToday(); window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if(g) showTab(g.dataset.goto); });
+
+/* ================= PHRASE LIST ================= */
+function dotFor(id){ const c = cards[id]; return `<span class="dot${c ? (c.b >= 3 ? ' m' : ' l') : ''}"></span>`; }
+function renderLessons(){
+  const groups = LESSONS.map(L => ({t:L.t, ids:L.items.map((_, i) => L.id + i)}));
+  if(own.length) groups.push({t:'⭐ Our own phrases', ids:own.map(o => o.id), own:true});
+  const openNow = [...document.querySelectorAll('details.lesson[open]')].map(d => d.dataset.t);
+  $('#lessonList').innerHTML = groups.map(g => `<details class="lesson" data-t="${esc(g.t)}" ${openNow.includes(g.t) ? 'open' : ''}><summary>${esc(g.t)} <span class="muted" style="margin-left:auto">${g.ids.length}</span></summary>` +
+    g.ids.map(id => { const p = ALL[id]; return `<div class="prow" data-open="${esc(id)}">${dotFor(id)}<div class="txt"><div class="z zhf">${esc(p.zh)}</div>${S.pinyin ? `<div class="p">${pyHtml(p.py)}</div>` : ''}<div class="e">${esc(p.en)}</div></div>${g.own ? `<button class="round" data-del="${esc(id)}" title="Delete" style="border-color:#ccc;color:#999">✕</button>` : ''}<button class="round" data-sayid="${esc(id)}" title="Listen">🔊</button></div>`; }).join('') + '</details>').join('');
+}
+$('#lessonList').addEventListener('click', e => {
+  if(e.target.closest('[data-sayid]')) return;
+  const d = e.target.closest('[data-del]');
+  if(d){ own = own.filter(o => o.id !== d.dataset.del); delete cards[d.dataset.del]; store.set('own', own); store.set('cards', cards); buildIndex(); renderLessons(); return; }
+  const r = e.target.closest('[data-open]'); if(r) openPhrase(r.dataset.open);
+});
+$('#ownAdd').addEventListener('click', () => {
+  const zh = $('#ownZh').value.trim(), py = $('#ownPy').value.trim(), en = $('#ownEn').value.trim();
+  if(!zh || !en){ $('#ownMsg').innerHTML = '<div class="err">Please fill in at least the Chinese and the English. 请至少填写中文和英文。</div>'; return; }
+  own.push({id:'own' + Date.now().toString(36), zh, py, en}); store.set('own', own); buildIndex(); renderLessons();
+  $('#ownZh').value = $('#ownPy').value = $('#ownEn').value = '';
+  $('#ownMsg').innerHTML = '<p class="ok">✓ Added. It will also come up in ☀️ Today. 已添加。</p>';
+});
+$('#ownAI').addEventListener('click', async () => {
+  const zh = $('#ownZh').value.trim(), en = $('#ownEn').value.trim();
+  if(!zh && !en){ $('#ownMsg').innerHTML = '<div class="err">先填中文或英文。Type the Chinese or the English first.</div>'; return; }
+  $('#ownMsg').innerHTML = '<p class="muted">Thinking… 正在想…</p>';
+  try{
+    const r = await askAI('You help an English speaker learn Mandarin. Given a phrase in Chinese and/or English, return natural simplified Chinese, its pinyin with tone marks (one syllable per space, write the spoken tones of 一 and 不), and a short natural English meaning. Respond ONLY with JSON: {"zh": string, "py": string, "en": string}', [{role:'user', content:`Chinese: ${zh || '(none)'}\nEnglish: ${en || '(none)'}`}]);
+    $('#ownZh').value = r.zh || zh; $('#ownPy').value = r.py || ''; $('#ownEn').value = r.en || en;
+    $('#ownMsg').innerHTML = '<p class="ok">✓ Check it, then tap “Add phrase”. 请检查后点“Add phrase”。</p>';
+  }catch(e){ $('#ownMsg').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+});
+
+/* ================= TONES ================= */
+function toneSvg(t){
+  const grid = [22, 62, 102, 142, 182].map(y => `<line x1="8" x2="92" y1="${y}" y2="${y}" stroke="#eee" stroke-width="1"/>`).join('');
+  return `<svg viewBox="0 0 100 200" aria-hidden="true">${grid}<path d="${t.d}" fill="none" stroke="var(--t${t.n})" stroke-width="7" stroke-linecap="round"/></svg>`;
+}
+function renderTones(){
+  $('#toneCards').innerHTML = TONES.map(t => `<button class="tone" data-say="${esc(t.ex.split(' ')[0])}"><span class="t${t.n}" style="font-weight:800">Tone ${t.n}</span>${toneSvg(t)}<b class="zhf">${pyHtml(t.ex.split(' ')[1])}</b><small>${esc(t.name)}<br>pitch ${t.c} · ${esc(t.ex.split(' ').slice(2).join(' '))}</small></button>`).join('');
+  $('#soundList').innerHTML = SOUNDS.map(s => `<div class="sound"><span class="k">${esc(s[0])}</span><span class="d">${esc(s[1])}<br><span class="zhf" style="font-size:1.2rem">${esc(s[2])}</span> ${pyHtml(s[3])}</span><button class="round" data-say="${esc(s[2])}">🔊</button></div>`).join('');
+  $('#howList').innerHTML = HOW.map(h => `<li style="margin:8px 0">${esc(h)}</li>`).join('');
+}
+let quiz = null, qRight = 0, qTotal = 0;
+function quizButtons(set, answered){
+  $('#qBtns').innerHTML = [1,2,3,4].map(n => `<button class="btn ghost" data-tone="${n}" ${answered ? 'disabled' : ''} style="min-height:64px"><span class="t${n}">Tone ${n}</span>${answered ? `<br><span class="zhf">${esc(set[n-1][0])}</span> ${pyHtml(set[n-1][1])}` : ''}</button>`).join('');
+}
+$('#qPlay').addEventListener('click', () => {
+  if(!quiz || quiz.answered){ const set = TONE_SETS[Math.floor(Math.random() * TONE_SETS.length)]; quiz = {set, n:1 + Math.floor(Math.random() * 4), answered:false}; quizButtons(set, false); $('#qRes').innerHTML = ''; }
+  speak(quiz.set[quiz.n - 1][0], Math.max(0.5, S.rate));
+  $('#qPlay').textContent = '🔊 Play it again';
+});
+$('#qBtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-tone]'); if(!b || !quiz || quiz.answered) return;
+  const pick = +b.dataset.tone; quiz.answered = true; qTotal++; if(pick === quiz.n) qRight++;
+  quizButtons(quiz.set, true);
+  const w = quiz.set[quiz.n - 1];
+  $('#qRes').innerHTML = (pick === quiz.n ? `<p class="ok">✓ Right! It was tone ${quiz.n}: <span class="zhf">${esc(w[0])}</span> ${pyHtml(w[1])}</p>` : `<p>Not quite: it was <b class="t${quiz.n}">tone ${quiz.n}</b>, <span class="zhf">${esc(w[0])}</span> ${pyHtml(w[1])}. Tap the four characters below to hear the difference.</p>`) +
+    `<div class="row">${quiz.set.map(x => `<button class="btn ghost" data-say="${esc(x[0])}"><span class="zhf">${esc(x[0])}</span> ${pyHtml(x[1])}</button>`).join('')}</div>`;
+  $('#qScore').textContent = `${qRight} of ${qTotal} right`;
+  $('#qPlay').textContent = '🔊 Next sound';
+});
+
+/* ================= CHARACTERS (stroke order via Hanzi Writer, online only) ================= */
+let hwLoad = null;
+// On the website, the script and stroke data come with the app (works offline, no outside servers).
+// When the file is opened directly, they come from cdn.jsdelivr.net instead.
+const WEB = /^https?:$/.test(location.protocol);
+const HW_SRC = WEB ? 'hanzi-writer.min.js' : 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js';
+const cdnChar = c => 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(c) + '.json';
+let strokeAll = null;
+function charData(c){
+  const cdn = () => fetch(cdnChar(c)).then(r => { if(!r.ok) throw 0; return r.json(); });
+  if(!WEB) return cdn();
+  if(!strokeAll) strokeAll = fetch('strokes.json').then(r => { if(!r.ok) throw 0; return r.json(); }).catch(() => ({}));
+  return strokeAll.then(all => all[c] || cdn());
+}
+function loadHW(){
+  if(window.HanziWriter) return Promise.resolve();
+  if(hwLoad) return hwLoad;
+  hwLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = HW_SRC; s.onload = res; s.onerror = () => { hwLoad = null; rej(); }; document.head.appendChild(s); });
+  return hwLoad;
+}
+const CHAR_INFO = {}; CHARS.concat(SIGNS).forEach(c => { if([...c[0]].length === 1) CHAR_INFO[c[0]] = c; });
+function charGrid(list){ return list.map(c => `<button class="cbtn" data-ch2="${esc(c[0])}"><span class="c zhf">${esc(c[0])}</span><span>${pyHtml(c[1])}</span><br><small>${esc(c[2])}</small></button>`).join(''); }
+function openChar(ch, info){
+  info = info || CHAR_INFO[ch];
+  const chars = [...ch].filter(isHan);
+  openModal(`<div style="text-align:center">
+    <div class="zhf" style="font-size:2.4rem">${esc(ch)}</div>
+    ${info ? `<div class="py">${pyHtml(info[1])}</div><div class="en">${esc(info[2])}</div>` : ''}
+    ${chars.length > 1 ? `<div class="row" style="justify-content:center;margin-top:8px">${chars.map((c, i) => `<button class="btn ghost" data-pick="${i}">${esc(c)}</button>`).join('')}</div>` : ''}
+    <div id="writer"></div>
+    <div class="acts"><button class="btn" id="hwAnim">▶ Watch the strokes</button><button class="btn ghost" id="hwQuiz">✍️ Trace it</button><button class="btn ghost" data-say="${esc(ch)}">🔊</button></div>
+    <div id="hwMsg" class="muted" style="margin-top:8px"></div></div>`);
+  let writer = null, idx = 0;
+  const make = () => {
+    $('#writer').innerHTML = '';
+    writer = HanziWriter.create('writer', chars[idx], {charDataLoader:(c, ok, bad) => { charData(c).then(ok, bad); },width:280, height:280, padding:16, showOutline:true, strokeColor:'#1d1a17', radicalColor:'#b8322a', outlineColor:'#e5e0d6', strokeAnimationSpeed:0.7, delayBetweenStrokes:350, drawingWidth:30, showHintAfterMisses:2, highlightColor:'#2c8a3c'});
+  };
+  loadHW().then(() => { make(); writer.animateCharacter(); }).catch(() => {
+    $('#writer').innerHTML = `<div class="zhf" style="font-size:200px;line-height:276px;text-align:center">${esc(chars[0] || ch)}</div>`;
+    $('#hwMsg').textContent = 'Stroke animation needs an internet connection. You can still copy the character on paper.';
+    $('#hwAnim').disabled = $('#hwQuiz').disabled = true;
+  });
+  $('#hwAnim').onclick = () => { if(writer){ $('#hwMsg').textContent = ''; writer.animateCharacter(); } };
+  $('#hwQuiz').onclick = () => { if(!writer) return; $('#hwMsg').textContent = 'Draw each stroke with your finger or mouse, in order. After 2 misses a hint appears.';
+    writer.quiz({onComplete: s => { $('#hwMsg').innerHTML = `<span class="ok">✓ Well done! ${s.totalMistakes ? `(${s.totalMistakes} small slips)` : 'Perfect!'}</span>`; }}); };
+  $('#mBody').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { idx = +b.dataset.pick; if(window.HanziWriter){ make(); writer.animateCharacter(); } });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ch2]'); if(!b) return; const info = CHARS.concat(SIGNS).find(c => c[0] === b.dataset.ch2); openChar(b.dataset.ch2, info); speak(b.dataset.ch2); });
+
+/* ================= AI ================= */
+function parseJSON(t){ try{ return JSON.parse(t); }catch(e){ const m = String(t).match(/\{[\s\S]*\}/); if(m){ try{ return JSON.parse(m[0]); }catch(e2){} } throw new Error('The AI’s answer could not be read. Please try again.'); } }
+async function deepseek(system, msgs){
+  let res;
+  try{ res = await fetch('https://api.deepseek.com/chat/completions', {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + S.dsKey}, body:JSON.stringify({model:'deepseek-chat', messages:[{role:'system', content:system}].concat(msgs), temperature:0.7, response_format:{type:'json_object'}})}); }
+  catch(e){ throw new Error('DeepSeek could not be reached. Check the internet connection.'); }
+  const d = await res.json().catch(() => ({}));
+  if(!res.ok){
+    if(res.status === 401) throw new Error('The DeepSeek key doesn’t work. Check it in ⚙️ Settings.');
+    if(res.status === 402) throw new Error('The DeepSeek account has no balance left. Please top it up (充值) at platform.deepseek.com.');
+    throw new Error('DeepSeek: ' + (d.error?.message || res.statusText));
+  }
+  return parseJSON(d.choices?.[0]?.message?.content || '');
+}
+async function gmModels(){
+  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {headers:{'x-goog-api-key':S.gmKey}});
+  const d = await res.json().catch(() => ({}));
+  if(!res.ok) throw new Error(d.error?.message || 'Gemini key test failed');
+  const list = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, ''))
+    .filter(n => /^gemini/.test(n) && !/(image|tts|audio|live|embed|vision|robotics|computer|thinking|learnlm)/i.test(n));
+  const sc = n => { let s = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]) * 10; if(/flash-lite/.test(n)) s += 150; else if(/flash/.test(n)) s += 100; if(/preview|exp/.test(n)) s -= 60; return s; };
+  return list.sort((a, b) => sc(b) - sc(a));
+}
+async function gemini(system, msgs){
+  if(!S.gmModel){ const l = await gmModels(); if(!l.length) throw new Error('No Gemini model found for this key.'); S.gmModel = l[0]; saveS(); }
+  const body = {systemInstruction:{parts:[{text:system}]}, contents:msgs.map(m => ({role:m.role === 'assistant' ? 'model' : 'user', parts:[{text:m.content}]})), generationConfig:{responseMimeType:'application/json', temperature:0.7}};
+  if(/2\.5-flash(?!-lite)/.test(S.gmModel)) body.generationConfig.thinkingConfig = {thinkingBudget:0};
+  let res;
+  try{ res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.gmModel)}:generateContent`, {method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':S.gmKey}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error('Google could not be reached. (In mainland China Gemini needs a VPN; use DeepSeek instead.)'); }
+  const d = await res.json().catch(() => ({}));
+  if(!res.ok){
+    if(res.status === 404){ S.gmModel = ''; saveS(); }
+    if(res.status === 429) throw new Error('Gemini’s free limit is used up for now. Wait a minute and try again.');
+    if(res.status === 400 && /API key/i.test(d.error?.message || '')) throw new Error('The Gemini key doesn’t work. Check it in ⚙️ Settings.');
+    throw new Error('Gemini: ' + (d.error?.message || res.statusText));
+  }
+  const text = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  return parseJSON(text);
+}
+async function askAI(system, msgs){
+  const order = (S.pref === 'gemini' ? ['gemini', 'deepseek'] : ['deepseek', 'gemini']).filter(p => p === 'gemini' ? S.gmKey : S.dsKey);
+  if(!order.length) throw new Error('The AI teacher needs a key first. Ask your family to add one in ⚙️ Settings. (Everything else works without it.)');
+  let last;
+  for(const p of order){ try{ return await (p === 'gemini' ? gemini(system, msgs) : deepseek(system, msgs)); }catch(e){ last = e; } }
+  throw last;
+}
+
+/* ================= TUTOR ================= */
+const TNAME = () => S.tname.trim() || 'Lǎo Lǐ';
+function tutorSystem(scene){
+  const learned = ORDER.filter(id => cards[id]).slice(-40).map(id => ALL[id].zh).join('、');
+  return `You are "${TNAME()}", a warm, cheerful and very patient Mandarin teacher and friend. Your student is an 80-year-old American man, a retired mechanical engineer, who is a complete beginner. His wife is Chinese, and they are planning to retire in China.
+Situation to role-play: ${scene}
+Rules:
+- Speak VERY simple Mandarin: 1-2 short sentences, each at most about 8 characters. Use the most common words. Ask one easy question at a time.
+- He may write English, pinyin without tone marks, or Chinese characters. If he writes English, gently show him how to say it in Chinese.
+- Be encouraging and never rush. Praise every attempt.
+- Phrases he has studied (reuse these when possible): ${learned || 'none yet'}.
+Respond ONLY with JSON:
+{"zh": string (what you say, simplified Chinese),
+ "py": string (pinyin of zh with tone marks, one syllable per space),
+ "en": string (English translation),
+ "feedback": string (one or two short, kind sentences in English about his last message: correct his Chinese, or teach how to say what he wrote in English, including characters and pinyin; "" on the first turn),
+ "try": {"zh": string, "py": string, "en": string} (a short, easy sentence he could say next as his answer)}
+When his message is "[START]", greet him and start the situation.`;
+}
+let tutor = null, tBusy = false;
+function renderScenes(){
+  $('#scenList').innerHTML = SCENES.map((s, i) => `<button data-scene="${i}"><b>${esc(s[0])}</b></button>`).join('');
+  $('#aiNeed').innerHTML = (S.dsKey || S.gmKey) ? '' : `<div class="err">The talking teacher needs an AI key (everything else works without one). Ask your family to add it in <a href="#" data-goto="settings">⚙️ Settings</a>.</div>`;
+}
+$('#scenList').addEventListener('click', e => {
+  const b = e.target.closest('[data-scene]'); if(!b) return;
+  const s = SCENES[+b.dataset.scene];
+  tutor = {title:s[0], system:tutorSystem(s[1]), msgs:[]};
+  $('#tutorTitle').textContent = s[0]; $('#chat').innerHTML = '';
+  $('#tutorPick').classList.add('hidden'); $('#tutorChat').classList.remove('hidden');
+  tSend('[START]');
+});
+$('#tutorEnd').addEventListener('click', () => { tutor = null; speechSynthesis && speechSynthesis.cancel(); $('#tutorChat').classList.add('hidden'); $('#tutorPick').classList.remove('hidden'); });
+function addChat(html, cls){ const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('#chat').appendChild(d); d.scrollIntoView({behavior:'smooth', block:'end'}); return d; }
+async function tSend(text){
+  if(tBusy || !tutor) return;
+  tBusy = true; $('#tutorSend').disabled = true;
+  const me = text !== '[START]' ? addChat(`<div class="z zhf" style="font-size:1.2rem">${esc(text)}</div>`, 'msg me') : null;
+  const wait = addChat(`<span class="muted">${esc(TNAME())} is thinking…</span>`, 'msg ai');
+  tutor.msgs.push({role:'user', content:text});
+  const t0 = tutor;
+  try{
+    const r = await askAI(tutor.system, tutor.msgs);
+    if(t0 !== tutor) return;
+    wait.remove();
+    tutor.msgs.push({role:'assistant', content:JSON.stringify(r)});
+    if(r.feedback && me) addChat(`💬 ${esc(r.feedback)}`, 'fb');
+    addChat(`<div class="muted" style="font-size:.8rem;font-weight:700">${esc(TNAME())}</div><div class="z zhf">${esc(r.zh)}</div>${S.pinyin ? `<div class="p">${pyHtml(r.py)}</div>` : ''}<div>${esc(r.en)}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" data-say="${esc(r.zh)}">🔊 Again</button><button class="btn ghost" data-say="${esc(r.zh)}" data-slow="1">🐢 Slower</button></div>`, 'msg ai');
+    if(r.try && r.try.zh) addChat(`<b>You could say</b> (tap to use):<br><span class="zhf" style="font-size:1.4rem">${esc(r.try.zh)}</span><br>${pyHtml(r.try.py)}<br><span class="muted">${esc(r.try.en)}</span>`, 'try').dataset.use = r.try.zh;
+    if(S.auto) speak(r.zh);
+  }catch(e){
+    wait.remove(); tutor.msgs.pop();
+    addChat(esc(e.message), 'err');
+    if(me){ me.remove(); $('#tutorIn').value = text; }
+  }finally{ tBusy = false; $('#tutorSend').disabled = false; }
+}
+$('#chat').addEventListener('click', e => { const t = e.target.closest('.try'); if(t && !e.target.closest('button')){ $('#tutorIn').value = t.dataset.use; speak(t.dataset.use); } });
+$('#tutorSend').addEventListener('click', () => { const t = $('#tutorIn').value.trim(); if(!t) return; $('#tutorIn').value = ''; tSend(t); });
+$('#tutorIn').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('#tutorSend').click(); } });
+$('#tutorMic').addEventListener('click', () => {
+  const btn = $('#tutorMic');
+  if(!SR){ toast('Voice input isn’t available in this browser. Please type (English is fine).'); return; }
+  if(srOn){ try{ srOn.stop(); }catch(e){} return; }
+  const r = new SR(); srOn = r; r.lang = 'zh-CN'; r.interimResults = true;
+  btn.classList.add('on'); btn.textContent = '■';
+  r.onresult = e => { let t = ''; for(let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; $('#tutorIn').value = t; };
+  r.onerror = e => toast(e.error === 'network' ? 'Voice input can’t reach its service here. Please type instead.' : e.error === 'not-allowed' ? 'The microphone is blocked.' : 'I didn’t catch that.');
+  r.onend = () => { srOn = null; btn.classList.remove('on'); btn.textContent = '🎤'; };
+  try{ speechSynthesis && speechSynthesis.cancel(); r.start(); }catch(e){ srOn = null; btn.classList.remove('on'); btn.textContent = '🎤'; }
+});
+
+/* ================= HELP CARD ================= */
+function helpLines(){
+  const h = help, L = [];
+  L.push(['您好！我是美国人，我不会说中文。', 'Hello! I am American. I don’t speak Chinese.']);
+  if(h.zh || h.en) L.push([`我的名字：${h.zh || h.en}${h.zh && h.en ? '（' + h.en + '）' : ''}`, 'My name']);
+  if(h.addr) L.push([`我的家：${h.addr}`, 'My home address']);
+  if(h.phone) L.push([`请给我太太${h.wife ? h.wife : ''}打电话：`, 'Please call my wife:', h.phone]);
+  if(h.phone2) L.push([`其他联系人：${h.phone2}`, 'Other contact']);
+  if(h.med) L.push([`我的身体情况：${h.med}`, 'My health']);
+  L.push(['谢谢您的帮助！', 'Thank you for your help!']);
+  return L;
+}
+function renderHelp(){
+  const L = helpLines();
+  const empty = !help.addr && !help.phone;
+  $('#helpShow').innerHTML = `<div class="helpview">${L.map(l => `<div class="hz zhf">${esc(l[0])}</div>${l[2] ? `<div class="num">${esc(l[2])}</div>` : ''}<div class="he">${esc(l[1])}</div>`).join('')}
+    <div class="row" style="margin-top:16px"><button class="btn red big" id="hRead">🔊 Read it out loud</button></div>
+    ${empty ? '<p class="err">Ask your wife to fill in the address and phone number below. 请家人在下面填写地址和电话。</p>' : ''}</div><div style="height:14px"></div>`;
+  $('#hRead').onclick = () => speak(L.map(l => l[0] + (l[2] ? l[2].split('').join(' ') : '')).join('。'), Math.max(0.8, S.rate));
+  $('#hEn').value = help.en || ''; $('#hZh').value = help.zh || ''; $('#hAddr').value = help.addr || ''; $('#hWife').value = help.wife || '';
+  $('#hPhone').value = help.phone || ''; $('#hPhone2').value = help.phone2 || ''; $('#hMed').value = help.med || '';
+}
+$('#hSave').addEventListener('click', () => {
+  help = {en:$('#hEn').value.trim(), zh:$('#hZh').value.trim(), addr:$('#hAddr').value.trim(), wife:$('#hWife').value.trim(), phone:$('#hPhone').value.trim(), phone2:$('#hPhone2').value.trim(), med:$('#hMed').value.trim()};
+  store.set('help', help); renderHelp(); $('#hMsg').textContent = '✓ Saved 已保存'; window.scrollTo(0, 0); setTimeout(() => $('#hMsg').textContent = '', 3000);
+});
+$('#helpBtn').addEventListener('click', () => showTab('help'));
+
+/* ================= SETTINGS ================= */
+function applyLook(){ document.documentElement.classList.toggle('xl', !!S.big); }
+function fillSettings(){
+  $('#sBig').checked = S.big; $('#sPinyin').checked = S.pinyin; $('#sAuto').checked = S.auto;
+  $('#sRate').value = S.rate; $('#sRateV').textContent = rateWord(S.rate);
+  $('#sNew').value = String(S.perDay);
+  $('#aiPref').value = S.pref; $('#dsKey').value = S.dsKey; $('#gmKey').value = S.gmKey; $('#tName').value = S.tname;
+}
+function rateWord(r){ r = Number(r); return r.toFixed(2) + (r < 0.6 ? ' (very slow)' : r < 0.8 ? ' (slow)' : r < 0.95 ? ' (a bit slow)' : ' (normal)'); }
+['sBig','sPinyin','sAuto'].forEach(id => $('#' + id).addEventListener('change', () => {
+  S.big = $('#sBig').checked; S.pinyin = $('#sPinyin').checked; S.auto = $('#sAuto').checked; saveS(); applyLook(); renderLessons();
+}));
+$('#sRate').addEventListener('input', () => { S.rate = parseFloat($('#sRate').value); $('#sRateV').textContent = rateWord(S.rate); saveS(); });
+$('#sVoice').addEventListener('change', () => { S.voice = $('#sVoice').value; saveS(); speak('你好，我们一起学中文吧。'); });
+$('#sNew').addEventListener('change', () => { S.perDay = +$('#sNew').value; saveS(); });
+$('#sTest').addEventListener('click', () => speak('你好，我们一起学中文吧。'));
+$('#aiSave').addEventListener('click', async () => {
+  S.pref = $('#aiPref').value; S.tname = $('#tName').value.trim();
+  const ds = $('#dsKey').value.trim(), gm = $('#gmKey').value.trim();
+  if(gm !== S.gmKey) S.gmModel = '';
+  S.dsKey = ds; S.gmKey = gm; saveS(); renderScenes();
+  const out = $('#aiMsg'); out.innerHTML = '<p class="muted">Testing… 正在测试…</p>';
+  const lines = [];
+  for(const p of ['deepseek', 'gemini']){
+    if(!(p === 'gemini' ? gm : ds)) continue;
+    try{ const r = await (p === 'gemini' ? gemini : deepseek)('Reply ONLY with JSON: {"ok": true}', [{role:'user', content:'test'}]); lines.push(`<p class="ok">✓ ${p === 'gemini' ? 'Gemini (' + esc(S.gmModel) + ')' : 'DeepSeek'} works. 可以用。</p>`); }
+    catch(e){ lines.push(`<div class="err">✗ ${p === 'gemini' ? 'Gemini' : 'DeepSeek'}: ${esc(e.message)}</div>`); }
+  }
+  out.innerHTML = lines.join('') || '<p class="muted">Saved. No key entered. 已保存（没有填密钥）。</p>';
+});
+$('#bkOut').addEventListener('click', () => {
+  const s2 = Object.assign({}, S); delete s2.dsKey; delete s2.gmKey;
+  const blob = new Blob([JSON.stringify({app:'tea-time-chinese', v:1, settings:s2, cards, own, help, meta}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  const d = new Date(); a.download = `tea-time-chinese-backup-${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}.json`; a.click();
+});
+$('#bkIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text()); if(d.app !== 'tea-time-chinese') throw new Error();
+    if(d.settings) Object.assign(S, d.settings, {dsKey:S.dsKey, gmKey:S.gmKey});
+    cards = d.cards || cards; own = d.own || own; help = d.help || help; meta = Object.assign(meta, d.meta || {});
+    saveS(); store.set('cards', cards); store.set('own', own); store.set('help', help); store.set('meta', meta);
+    buildIndex(); fillSettings(); applyLook(); renderLessons(); renderHelp(); buildQueue(false); next(); toast('✓ Backup restored');
+  }catch(err){ toast('That file is not a Tea Time Chinese backup.'); }
+  e.target.value = '';
+});
+
+/* ================= TABS & INIT ================= */
+function showTab(name){
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + name));
+  if(name === 'phrases') renderLessons();
+  if(name === 'help') renderHelp();
+  if(name === 'tutor') renderScenes();
+  if(name === 'today' && !cur) { buildQueue(false); next(); }
+  window.scrollTo(0, 0);
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b) showTab(b.dataset.tab); });
+document.addEventListener('click', e => { const a = e.target.closest('a[data-goto]'); if(a){ e.preventDefault(); } });
+
+buildIndex(); applyLook(); fillSettings(); renderTones(); renderLessons(); renderHelp(); renderScenes();
+$('#charGrid').innerHTML = charGrid(CHARS); $('#signGrid').innerHTML = charGrid(SIGNS);
+$('#ver').textContent = 'Version 1.1';
+/* offline cache: only when opened from a website (not when the file is opened directly) */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    $('#ver').textContent = 'Version 1.1 · saved for offline use: after the first visit, everything except 💬 Talk works without internet';
+  }).catch(() => {});
+}
+loadVoices(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = loadVoices;
+buildQueue(false); next();
+}
+</script>
+</body>
+</html>
